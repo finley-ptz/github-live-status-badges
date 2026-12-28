@@ -1,0 +1,11 @@
+.env
+.env.*
+*.env
+secrets.yaml
+secrets.yml
+*.local
+*.log
+*.pem
+*.key
+.DS_Store
+*~

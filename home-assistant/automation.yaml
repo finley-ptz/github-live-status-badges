@@ -1,0 +1,16 @@
+# Append this list item to automations.yaml.
+- id: publish_home_badge_half_hourly
+  alias: Publish home badge
+  triggers:
+    - trigger: time_pattern
+      minutes: "/30"
+  actions:
+    - action: rest_command.publish_home_badge
+      response_variable: reply
+    - if:
+        - condition: template
+          value_template: "{{ reply.status != 200 }}"
+      then:
+        - stop: "GitHub returned HTTP {{ reply.status }}"
+          error: true
+  mode: single

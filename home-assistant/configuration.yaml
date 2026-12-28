@@ -1,0 +1,24 @@
+# Merge into existing sections. The source must report watts.
+sensor:
+  - platform: statistics
+    name: Badge power mean 24h
+    entity_id: sensor.your_power_sensor
+    state_characteristic: mean
+    max_age:
+      hours: 24
+    precision: 1
+
+rest_command:
+  publish_home_badge:
+    url: "https://api.github.com/gists/YOUR_GIST_ID"
+    method: patch
+    timeout: 15
+    headers:
+      Authorization: !secret github_gist_token
+      Accept: application/vnd.github+json
+    content_type: application/json
+    payload: >-
+      {% set watts = states('sensor.badge_power_mean_24h') %}
+      {% set message = ((watts | float | round(0) | int) ~ ' W') if is_number(watts) else 'Unavailable' %}
+      {% set badge = dict(schemaVersion=1, label='24h mean', message=message, color='18BCF2') %}
+      {{ {'files': {'home.json': {'content': badge | to_json}}} | to_json }}
